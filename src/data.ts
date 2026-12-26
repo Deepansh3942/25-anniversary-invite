@@ -7,12 +7,12 @@ export const PHOTOS = [couple1, couple2, couple3, couple4];
 
 export const EVENT = {
   title: "25th Anniversary Celebration",
-  date: "Sat, 15 Nov 2025",
+  date: "Wed, 28 Apr 2027",
   time: "7:00 PM",
-  venue: "The Grand Ballroom",
-  location: "Agra",
-  start: "20251115T190000",
-  end: "20251115T230000",
+  venue: "Yo! China, Sri Niwas Path",
+  location: "Patna - 800001",
+  start: "20270428T190000",
+  end: "20270428T230000",
 };
 
 export const PAGE_LABELS = [
@@ -69,9 +69,8 @@ export const STOPS: Stop[] = [
   },
 ];
 
-export const MAPS_URL = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-  `${EVENT.venue}, ${EVENT.location}`
-)}`;
+export const MAPS_URL =
+  "https://www.google.com/maps/place/Yo!+China/@25.6086179,85.1359893,20.65z/data=!3m1!5s0x39ed5842e134c3c7:0x98715bee47b2d798!4m14!1m7!3m6!1s0x39ed58425e5a58ed:0xcbf7ae41fc0ae56a!2s9to9!8m2!3d25.6087499!4d85.1360399!16s%2Fg%2F1tcznscf!3m5!1s0x140d7ef3945b208f:0x7cada445b82e2f46!8m2!3d25.6086737!4d85.1361368!16s%2Fg%2F11b7hhm5hb?entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D";
 
 export function downloadCalendar() {
   const ics = [
@@ -80,7 +79,7 @@ export function downloadCalendar() {
     "PRODID:-//Travel Together//25th Anniversary//EN",
     "CALSCALE:GREGORIAN",
     "BEGIN:VEVENT",
-    "UID:25th-anniversary-20251115@travel-together",
+    "UID:25th-anniversary-20270428@travel-together",
     "DTSTAMP:20250901T000000Z",
     `DTSTART:${EVENT.start}`,
     `DTEND:${EVENT.end}`,

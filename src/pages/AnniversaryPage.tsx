@@ -9,7 +9,7 @@ import { MemoryLightbox } from "../components/MemoryLightbox";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
-export default function AnniversaryPage() {
+export default function AnniversaryPage({ active = true }: { active?: boolean }) {
   const [open, setOpen] = useState<number | null>(null);
   const [paused, setPaused] = useState(false);
 
@@ -62,7 +62,7 @@ export default function AnniversaryPage() {
         </m.p>
 
         <div className="relative min-h-[9rem] w-full flex-1">
-          <FilmStrip className="absolute inset-0 h-full w-full" onSelect={setOpen} paused={paused || open !== null} />
+          <FilmStrip className="absolute inset-0 h-full w-full" onSelect={setOpen} paused={!active || paused || open !== null} />
           <m.button
             type="button"
             data-no-drag

@@ -4,9 +4,11 @@ import { CalendarPlus, Clock, Heart, MapPin, Navigation, RotateCcw } from "lucid
 import mapImg from "../assets/vintage-map.webp";
 import roadImg from "../assets/winding-road.webp";
 import heroImg from "../assets/hero-road.webp";
-import { EVENT, PHOTOS, downloadCalendar, openMaps } from "../data";
+import couplePortrait from "../assets/couple-portrait.webp";
+import logoImg from "../assets/logo.webp";
+import { EVENT, downloadCalendar, openMaps } from "../data";
 import { Sparkles } from "../components/Visuals";
-import { BrassCompass, CornerFlourish, Postmark, Stamp } from "../components/Ornaments";
+import { BrassCompass, CornerFlourish, Stamp } from "../components/Ornaments";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -144,12 +146,22 @@ export default function InvitationPage() {
                     className="backface-hidden paper-white absolute inset-0 flex gap-[0.55rem] p-[0.55rem] shadow-[0_6px_14px_rgba(60,40,15,0.35)]"
                     style={{ WebkitBackfaceVisibility: "hidden", backfaceVisibility: "hidden" }}
                   >
-                    <div className="relative w-[47%] rotate-[-3deg] bg-[#fbf7ee] p-[0.24rem] pb-[0.5rem] shadow-[0_3px_8px_rgba(0,0,0,0.3)]">
-                      <img src={PHOTOS[0]} alt="Our wedding day" draggable={false} className="h-full w-full object-cover grayscale-[.25]" />
+                    <div className="relative flex h-full w-[56%] items-end justify-start self-stretch overflow-visible pb-[0.1rem]">
+                      <img
+                        src={couplePortrait}
+                        alt="Our portrait"
+                        draggable={false}
+                        className="pointer-events-none h-full w-auto max-w-none object-contain object-left-bottom drop-shadow-[0_2px_4px_rgba(60,40,15,0.22)]"
+                      />
                     </div>
                     <div className="relative flex-1">
                       <Stamp img={mapImg} value="50" label="India" className="absolute right-0 top-0 h-[3rem] w-[2.55rem] rotate-[4deg]" />
-                      <Postmark className="absolute right-[1.25rem] top-[0.75rem] w-[5.6rem] rotate-[-10deg]" />
+                      <img
+                        src={logoImg}
+                        alt="PD monogram"
+                        draggable={false}
+                        className="pointer-events-none absolute right-[4.15rem] top-[0.05rem] h-[5.15rem] w-[5.15rem] rotate-[-8deg] object-contain opacity-[0.94] mix-blend-multiply drop-shadow-[0_1px_2px_rgba(40,28,12,0.28)]"
+                      />
                       <div className="absolute inset-x-[0.15rem] bottom-[1.15rem] space-y-[0.5rem]">
                         <div className="h-px bg-ink/45" />
                         <div className="h-px bg-ink/45" />

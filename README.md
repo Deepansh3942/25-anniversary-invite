@@ -10,7 +10,7 @@ An interactive, vintage-travel themed 5-page digital invitation built with React
   3. **Invitation** (`InvitationPage`) – Perforated parchment card, 3D flippable postcard, interactive spinning compass, and calendar (`.ics`) / Google Maps actions with toast feedback.
   4. **Our Journey** (`JourneyPage`) – Animated winding road map with clickable pins, stop labels, and Polaroid photos opening the shared `MemoryLightbox` (keyboard navigation + persistent favorite hearts).
   5. **RSVP** (`RsvpPage`) – Attendance toggle, guest count, optional blessing/song wish note saved in `localStorage`, keepsake confirmation view, and replayable confetti burst.
-- **Background Music**: Looped MP3 soundtrack (`src/assets/dekha-ek-khwab.mp3`) with smooth fade-in/fade-out, mute toggle, and automatic pause when the tab is hidden.
+- **Background Music**: Looped MP3 soundtrack (`src/assets/song.mp3`) with smooth fade-in/fade-out, mute toggle, and automatic pause when the tab is hidden.
 - **Compressed Single-File Output**: `vite.config.ts` optimizes images as WebP, strips license comments, gzips CSS/JS, and packs media assets losslessly into `dist/index.html`.
 
 ## Scripts

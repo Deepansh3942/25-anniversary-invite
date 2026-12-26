@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { m } from "framer-motion";
 import mapImg from "../assets/vintage-map.webp";
 import heroImg from "../assets/hero-road.webp";
@@ -29,12 +29,24 @@ const LAYOUT: { photo: Side & { rot: number }; text: Side & { align: "left" | "r
   { photo: { left: "55%", top: "75%", rot: 3 }, text: { left: "3.5%", right: "58.5%", top: "79.5%", align: "right" } },
 ];
 
-export default function JourneyPage() {
+export default function JourneyPage({ active = true }: { active?: boolean }) {
   const [boxRef, size] = useElementSize<HTMLDivElement>();
   const [open, setOpen] = useState<number | null>(null);
+  const svgRef = useRef<SVGSVGElement>(null);
   const maskId = useSvgId("roadMask");
   const glowId = useSvgId("roadGlow");
   const blurId = useSvgId("roadBlur");
+
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg) return;
+    try {
+      if (active && open === null) svg.unpauseAnimations?.();
+      else svg.pauseAnimations?.();
+    } catch {
+      /* ignore */
+    }
+  }, [active, open, size.width]);
 
   const { width: w, height: h } = size;
   const pts = ROAD.map(([x, y]) => [x * w, y * h] as [number, number]);
@@ -85,6 +97,7 @@ export default function JourneyPage() {
           <div ref={boxRef} className="relative mt-[1rem] min-h-[26rem] w-full flex-1">
             {w > 0 && (
               <svg
+                ref={svgRef}
                 viewBox={`0 0 ${w} ${h}`}
                 className="absolute inset-0 h-full w-full overflow-visible [mask-image:linear-gradient(to_bottom,transparent,#000_5%,#000_93%,transparent)]"
               >

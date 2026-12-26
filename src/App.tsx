@@ -1,8 +1,9 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { AnimatePresence, LazyMotion, domDrag, m, useDragControls, type Variants } from "framer-motion";
+import { AnimatePresence, LazyMotion, domDrag, m } from "framer-motion";
 import { CalendarPlus, Check, ChevronLeft, ChevronRight, Hand, MapPin, Music, Share2, Smartphone, VolumeX } from "lucide-react";
 import desktopBg from "./assets/desktop-bg.webp";
 import CoverPage from "./pages/CoverPage";
+import { PageSlider } from "./components/PageSlider";
 import { Dots, Sparkles } from "./components/Visuals";
 import { EVENT, PAGE_LABELS, PAGE_NAMES, downloadCalendar, openMaps } from "./data";
 import { music } from "./lib/music";
@@ -20,73 +21,17 @@ const JourneyPage = lazy(loadJourneyPage);
 const RsvpPage = lazy(loadRsvpPage);
 
 const TOTAL = 5;
-type Custom = { dir: number; kind: "enter" | "slide" };
-const EASE = [0.32, 0.72, 0, 1] as const;
 
-const variants: Variants = {
-  enter: (c: Custom) =>
-    c.kind === "enter"
-      ? {
-          clipPath: "circle(0% at 50% 42%)",
-          scale: 1.08,
-          opacity: 1,
-          x: 0,
-          rotateY: 0,
-          transformPerspective: 1200,
-          zIndex: 2,
-        }
-      : {
-          clipPath: "circle(150% at 50% 42%)",
-          x: c.dir > 0 ? "100%" : "-42%",
-          rotateY: c.dir > 0 ? 12 : -12,
-          scale: 0.94,
-          opacity: c.dir > 0 ? 1 : 0.35,
-          transformPerspective: 1200,
-          zIndex: c.dir > 0 ? 2 : 1,
-        },
-  center: (c: Custom) => ({
-    clipPath: "circle(150% at 50% 42%)",
-    x: 0,
-    rotateY: 0,
-    scale: 1,
-    opacity: 1,
-    transformPerspective: 1200,
-    transition:
-      c.kind === "enter"
-        ? { duration: 1.15, ease: [0.22, 1, 0.36, 1] }
-        : { duration: 0.72, ease: EASE },
-  }),
-  exit: (c: Custom) =>
-    c.kind === "enter"
-      ? {
-          clipPath: "circle(150% at 50% 42%)",
-          opacity: 0,
-          scale: 1.08,
-          zIndex: 1,
-          transition: { duration: 1.1, ease: "easeOut" },
-        }
-      : {
-          clipPath: "circle(150% at 50% 42%)",
-          x: c.dir > 0 ? "-42%" : "100%",
-          rotateY: c.dir > 0 ? -10 : 10,
-          scale: 0.92,
-          opacity: 0,
-          transformPerspective: 1200,
-          zIndex: c.dir > 0 ? 1 : 2,
-          transition: { duration: 0.72, ease: EASE },
-        },
-};
-
-function renderPage(p: number, onEnter: () => void, onStart: () => void, triggerPlay: number) {
+function renderPage(p: number, onEnter: () => void, onStart: () => void, triggerPlay: number, active: boolean) {
   switch (p) {
     case 0:
       return <CoverPage onEnter={onEnter} onStart={onStart} triggerPlay={triggerPlay} />;
     case 1:
-      return <AnniversaryPage />;
+      return <AnniversaryPage active={active} />;
     case 2:
       return <InvitationPage />;
     case 3:
-      return <JourneyPage />;
+      return <JourneyPage active={active} />;
     default:
       return <RsvpPage />;
   }
@@ -95,7 +40,8 @@ function renderPage(p: number, onEnter: () => void, onStart: () => void, trigger
 export default function App() {
   const isDesktop = useMediaQuery("(min-width: 768px) and (min-height: 560px)");
   const [page, setPage] = useState(0);
-  const [custom, setCustom] = useState<Custom>({ dir: 1, kind: "slide" });
+  const [pageEpoch, setPageEpoch] = useState(() => Array.from({ length: TOTAL }, () => 0));
+  const [iris, setIris] = useState(false);
   const [musicOn, setMusicOn] = useState(false);
   const [flash, setFlash] = useState(0);
   const [coverPlay, setCoverPlay] = useState(0);
@@ -106,8 +52,17 @@ export default function App() {
   const pageRef = useRef(0);
   const userMuted = useRef(false);
   const wasPlaying = useRef(false);
-  const dragged = useRef(false);
-  const controls = useDragControls();
+
+  /** Remount the destination page so entrance animations replay and local UI state resets. */
+  const clearPageState = useCallback((pageIndex: number) => {
+    setPageEpoch((prev) => {
+      const next = prev.slice();
+      next[pageIndex] = (next[pageIndex] ?? 0) + 1;
+      return next;
+    });
+    if (pageIndex === 0) setCoverPlay(0);
+    if (pageIndex === 1) setHint(false);
+  }, []);
 
   const startMusic = useCallback(async () => {
     if (userMuted.current) return;
@@ -119,16 +74,16 @@ export default function App() {
     (to: number) => {
       const from = pageRef.current;
       if (to < 0 || to >= TOTAL || to === from) return;
-      if (to === 0) setCoverPlay(0);
       if (from === 0 && to > 0) {
         void startMusic();
         setFlash((f) => f + 1);
       }
+      clearPageState(to);
       pageRef.current = to;
-      setCustom({ dir: to > from ? 1 : -1, kind: from === 0 && to === 1 ? "enter" : "slide" });
+      setIris(from === 0 && to === 1);
       setPage(to);
     },
-    [startMusic]
+    [clearPageState, startMusic]
   );
 
   const triggerCoverVideo = useCallback(() => {
@@ -214,11 +169,13 @@ export default function App() {
     return () => document.removeEventListener("visibilitychange", onVis);
   }, []);
 
-  // prefetch next page chunk when navigating forward
+  // prefetch nearby page chunks so the next swipe never waits on a lazy load
   useEffect(() => {
-    if (page === 1) void loadInvitationPage();
-    else if (page === 2) void loadJourneyPage();
-    else if (page === 3) void loadRsvpPage();
+    if (page === 0) return;
+    void loadAnniversaryPage();
+    void loadInvitationPage();
+    if (page >= 1) void loadJourneyPage();
+    if (page >= 2) void loadRsvpPage();
   }, [page]);
 
   // one-time swipe hint on the first inner page
@@ -239,55 +196,32 @@ export default function App() {
   }, [page, hintDone]);
 
   const screen = (
-    <Suspense fallback={<div className="absolute inset-0 bg-navy-900" />}>
-      <AnimatePresence initial={false} custom={custom}>
-        <m.div
-          key={page}
-          custom={custom}
-          variants={variants}
-          initial="enter"
-          animate="center"
-          exit="exit"
-          drag="x"
-          dragListener={false}
-          dragControls={controls}
-          dragConstraints={{ left: 0, right: 0 }}
-          dragElastic={0.22}
-          dragDirectionLock
-          onDragStart={() => {
-            dragged.current = true;
-          }}
-          onDragEnd={(_, info) => {
-            window.setTimeout(() => (dragged.current = false), 80);
-            const { offset, velocity } = info;
-            if (offset.x < -70 || velocity.x < -500) next();
-            else if (offset.x > 70 || velocity.x > 500) prev();
-          }}
-          onPointerDown={(e) => {
-            const t = e.target as HTMLElement;
-            if (t.closest("input,select,textarea,[data-no-drag]")) return;
-            controls.start(e);
-          }}
-          onClickCapture={(e) => {
-            if (dragged.current) {
-              e.stopPropagation();
-              e.preventDefault();
-            }
-          }}
-          className="absolute inset-0 overflow-hidden"
-          style={{ touchAction: "pan-y", transformOrigin: page === 0 ? "50% 46%" : "50% 50%" }}
-        >
-          {renderPage(
-            page,
-            enter,
-            () => {
-              void startMusic();
-              void loadAnniversaryPage();
-            },
-            coverPlay
-          )}
-        </m.div>
-      </AnimatePresence>
+    <>
+      <PageSlider
+        page={page}
+        total={TOTAL}
+        iris={iris}
+        onIrisEnd={() => setIris(false)}
+        onPageChange={go}
+        onCoverSwipe={triggerCoverVideo}
+        renderPage={(p, active) => (
+          <Suspense fallback={<div className="absolute inset-0 bg-navy-900" />}>
+            <div key={`${p}-${pageEpoch[p]}`} className="absolute inset-0">
+              {renderPage(
+                p,
+                enter,
+                () => {
+                  void startMusic();
+                  void loadAnniversaryPage();
+                  void loadInvitationPage();
+                },
+                coverPlay,
+                active
+              )}
+            </div>
+          </Suspense>
+        )}
+      />
 
       {/* expanding golden iris ring synced with sunset portal transition */}
       {flash > 0 && (
@@ -384,7 +318,7 @@ export default function App() {
           </m.div>
         )}
       </AnimatePresence>
-    </Suspense>
+    </>
   );
 
   if (!isDesktop) {
@@ -489,7 +423,7 @@ export default function App() {
             onClick={toggleMusic}
             icon={musicOn ? <Music className="h-[16px] w-[16px]" /> : <VolumeX className="h-[16px] w-[16px]" />}
           >
-            {musicOn ? "Pause · Dekha Ek Khwab" : "Play · Dekha Ek Khwab"}
+            {musicOn ? "Pause · Jashn-E-Bahaaraa" : "Play · Jashn-E-Bahaaraa"}
           </SideButton>
         </div>
         <p className="mt-[16px] font-sans text-[13px] leading-[1.45] text-cream/80">

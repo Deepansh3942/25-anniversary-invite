@@ -1,4 +1,4 @@
-import songUrl from "../assets/dekha-ek-khwab.mp3";
+import songUrl from "../assets/song.mp3";
 
 /**
  * Background music controller playing the bundled MP3 track in a seamless loop
