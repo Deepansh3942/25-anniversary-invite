@@ -1,0 +1,9 @@
+{
+  "name": "25th Anniversary Invitation – Travel Together",
+  "short_name": "25th Anniversary",
+  "start_url": "./",
+  "display": "fullscreen",
+  "background_color": "#0a1730",
+  "theme_color": "#0a1730",
+  "orientation": "portrait"
+}

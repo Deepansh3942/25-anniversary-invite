@@ -61,6 +61,7 @@ export function PageSlider({
   const onPageChangeRef = useRef(onPageChange);
   const onCoverSwipeRef = useRef(onCoverSwipe);
   const onIrisEndRef = useRef(onIrisEnd);
+  const settleTimerRef = useRef(0);
 
   pageRef.current = page;
   irisRef.current = iris;
@@ -119,10 +120,14 @@ export function PageSlider({
     return () => ro.disconnect();
   }, [measure]);
 
+  useEffect(() => () => window.clearTimeout(settleTimerRef.current), []);
+
   useLayoutEffect(() => {
     if (iris) {
+      window.clearTimeout(settleTimerRef.current);
       visualPageRef.current = page;
       dragRef.current = 0;
+      animatingRef.current = false;
       place(0, 0);
       return;
     }
@@ -143,24 +148,33 @@ export function PageSlider({
     const from = visualPageRef.current;
     const reduce = prefersReducedMotion();
     const adjacent = Math.abs(page - from) === 1;
-    visualPageRef.current = page;
-    dragRef.current = 0;
     if (!adjacent || reduce) {
+      visualPageRef.current = page;
+      dragRef.current = 0;
       animatingRef.current = false;
       place(0, 0);
       return;
     }
+    // Keep the outgoing page as the visual anchor so arrow/dot/keyboard
+    // navigation slides the same way as a swipe: next from the right,
+    // previous from the left.
+    const dir = page - from;
+    const ms = SLIDE_MS;
     animatingRef.current = true;
-    const startDrag = (from - page) * widthRef.current;
-    place(startDrag, 0);
-    requestAnimationFrame(() => {
-      place(0, SLIDE_MS);
-    });
-    const done = window.setTimeout(() => {
+    dragRef.current = 0;
+    // Newly mounted neighbors start with no transform; snap them into place
+    // before animating so they do not slide in from the center.
+    place(0, 0);
+    void viewportRef.current?.offsetWidth;
+    dragRef.current = -dir * widthRef.current;
+    place(dragRef.current, ms);
+    window.clearTimeout(settleTimerRef.current);
+    settleTimerRef.current = window.setTimeout(() => {
+      visualPageRef.current = page;
+      dragRef.current = 0;
       animatingRef.current = false;
       place(0, 0);
-    }, SLIDE_MS + 40);
-    return () => window.clearTimeout(done);
+    }, ms + 20);
   }, [page, iris, place, visible.join(",")]);
 
   useEffect(() => {

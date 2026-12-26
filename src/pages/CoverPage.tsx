@@ -241,7 +241,7 @@ export default function CoverPage({
               e.stopPropagation();
               finish();
             }}
-            className="absolute bottom-[max(1.2rem,calc(var(--safe-bottom,0px)+0.8rem))] right-[1.2rem] z-30 rounded-full border border-gold-300/60 bg-navy-900/75 px-[0.85rem] py-[0.35rem] font-sans text-[0.74rem] font-bold uppercase tracking-[0.1em] text-cream shadow-[0_4px_14px_rgba(0,0,0,0.45)] backdrop-blur-md transition-colors hover:border-gold-200 hover:bg-navy-800/90"
+            className="cover-skip absolute right-[1.2rem] z-30 rounded-full border border-gold-300/60 bg-navy-900/75 px-[0.85rem] py-[0.35rem] font-sans text-[0.74rem] font-bold uppercase tracking-[0.1em] text-cream shadow-[0_4px_14px_rgba(0,0,0,0.45)] backdrop-blur-md transition-colors hover:border-gold-200 hover:bg-navy-800/90"
           >
             Skip ›
           </m.button>

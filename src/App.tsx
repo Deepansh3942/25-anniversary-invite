@@ -1,12 +1,13 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, LazyMotion, domDrag, m } from "framer-motion";
-import { CalendarPlus, Check, ChevronLeft, ChevronRight, Hand, MapPin, Music, Share2, Smartphone, VolumeX } from "lucide-react";
+import { CalendarPlus, Check, ChevronLeft, ChevronRight, Hand, MapPin, Music, Share2, Smartphone, VolumeX, X } from "lucide-react";
 import desktopBg from "./assets/desktop-bg.webp";
 import CoverPage from "./pages/CoverPage";
 import { PageSlider } from "./components/PageSlider";
 import { Dots, Sparkles } from "./components/Visuals";
 import { EVENT, PAGE_LABELS, PAGE_NAMES, downloadCalendar, openMaps } from "./data";
 import { music } from "./lib/music";
+import { enterImmersive, exitInvite } from "./lib/immersive";
 import { useMediaQuery } from "./lib/hooks";
 import { cn } from "./utils/cn";
 
@@ -87,7 +88,10 @@ export default function App() {
   );
 
   const triggerCoverVideo = useCallback(() => {
-    if (pageRef.current === 0) setCoverPlay((c) => c + 1);
+    if (pageRef.current === 0) {
+      void enterImmersive();
+      setCoverPlay((c) => c + 1);
+    }
   }, []);
 
   const next = useCallback(() => {
@@ -151,6 +155,16 @@ export default function App() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [next, prev, triggerCoverVideo]);
+
+  // phones need a tap before the browser will hide its chrome
+  useEffect(() => {
+    if (isDesktop) return;
+    const onFirstTap = () => {
+      void enterImmersive();
+    };
+    window.addEventListener("pointerdown", onFirstTap, { once: true });
+    return () => window.removeEventListener("pointerdown", onFirstTap);
+  }, [isDesktop]);
 
   // pause music when the tab is hidden
   useEffect(() => {
@@ -326,6 +340,19 @@ export default function App() {
       <LazyMotion features={domDrag} strict>
         <div className="screen fixed inset-0 overflow-hidden bg-navy-900">
           {screen}
+          <button
+            type="button"
+            data-no-drag
+            onClick={(e) => {
+              e.stopPropagation();
+              void exitInvite();
+            }}
+            className="safe-bottom-exit absolute right-[0.7rem] z-[70] grid h-[1.85rem] w-[1.85rem] place-items-center rounded-full border border-gold-300/55 bg-navy-900/80 text-gold-200 shadow-[0_4px_14px_rgba(0,0,0,0.45)] backdrop-blur-md"
+            aria-label="Close invitation"
+            title="Close invitation"
+          >
+            <X className="h-[0.9rem] w-[0.9rem]" />
+          </button>
           <div className="rotate-hint absolute inset-0 z-[100] hidden flex-col items-center justify-center gap-[0.8rem] bg-navy-950 px-[2rem] text-center">
             <Smartphone className="rotate-phone h-[2.6rem] w-[2.6rem] text-gold-200" strokeWidth={1.4} />
             <p className="text-gold-soft font-display text-[1.2rem] font-semibold tracking-[0.04em]">Please Rotate Your Phone</p>
